@@ -1,7 +1,5 @@
 package com.example.playlistmaker
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -24,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -33,20 +32,22 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
-                MainScreen()
+                PlaylistHost() // Используем навигационный хост
             }
         }
     }
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(
+    onSearchClick: () -> Unit,
+    onSettingsClick: () -> Unit
+) {
     val context = LocalContext.current
 
     Column(modifier = Modifier
-            .fillMaxSize()
+        .fillMaxSize()
     ) {
-
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,26 +76,36 @@ fun MainScreen() {
                 .background(Color.White)
                 .padding(vertical = 0.dp)
         ) {
+            // Поиск - теперь использует навигацию
+            MenuItem(
+                iconRes = R.drawable.search,
+                title = "Поиск",
+                onClick = onSearchClick
+            )
 
-            MenuItem(R.drawable.search, "Поиск", onClick = {
-                context.startActivity(Intent(context, SearchActivity::class.java))
-            })
+            // Плейлисты - пока остается с Toast
+            MenuItem(
+                iconRes = R.drawable.playlist,
+                title = "Плейлисты",
+                onClick = { showToast(context, "Плейлисты") }
+            )
 
-            MenuItem(R.drawable.playlist, "Плейлисты") {
-                showToast(context, "Плейлисты")
-            }
+            // Избранное - пока остается с Toast
+            MenuItem(
+                iconRes = R.drawable.like,
+                title = "Избранное",
+                onClick = { showToast(context, "Избранное") }
+            )
 
-            MenuItem(R.drawable.like, "Избранное") {
-                showToast(context, "Избранное")
-            }
-
-            MenuItem(R.drawable.settings, "Настройки", onClick = {
-                context.startActivity(Intent(context, SettingsActivity::class.java))
-            })
+            // Настройки - теперь использует навигацию
+            MenuItem(
+                iconRes = R.drawable.settings,
+                title = "Настройки",
+                onClick = onSettingsClick
+            )
         }
     }
 }
-
 
 @Composable
 fun MenuItem(
@@ -107,7 +118,7 @@ fun MenuItem(
             .fillMaxWidth()
             .height(56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -139,7 +150,17 @@ fun MenuItem(
     Spacer(modifier = Modifier.height(8.dp))
 }
 
-
-private fun showToast(context: Context, buttonName: String) {
+private fun showToast(context: android.content.Context, buttonName: String) {
     Toast.makeText(context, "Нажата кнопка \"$buttonName\"", Toast.LENGTH_SHORT).show()
+}
+
+@Preview(showBackground = true)
+@Composable
+fun MainScreenPreview() {
+    MaterialTheme {
+        MainScreen(
+            onSearchClick = {},
+            onSettingsClick = {}
+        )
+    }
 }
