@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.playlistmaker.yandex.practicum.playlistmarket.ui.activity.MainScreen
 
 @Composable
 fun PlaylistHost() {

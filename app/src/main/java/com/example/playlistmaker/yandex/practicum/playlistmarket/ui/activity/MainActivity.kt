@@ -1,5 +1,6 @@
-package com.example.playlistmaker
+package com.example.playlistmaker.yandex.practicum.playlistmarket.ui.activity
 
+import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -25,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.playlistmaker.PlaylistHost
+import com.example.playlistmaker.R
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -150,7 +153,7 @@ fun MenuItem(
     Spacer(modifier = Modifier.height(8.dp))
 }
 
-private fun showToast(context: android.content.Context, buttonName: String) {
+private fun showToast(context: Context, buttonName: String) {
     Toast.makeText(context, "Нажата кнопка \"$buttonName\"", Toast.LENGTH_SHORT).show()
 }
 
