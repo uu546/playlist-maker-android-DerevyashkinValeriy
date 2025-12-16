@@ -1,4 +1,4 @@
-package com.example.playlistmaker
+package com.example.playlistmaker.yandex.practicum.playlistmarket.ui.activity
 
 import android.content.Context
 import android.content.Intent
@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.playlistmaker.R
 
 @Composable
 fun SettingsScreen(onBackClick: () -> Unit) {
