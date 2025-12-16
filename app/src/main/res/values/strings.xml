@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">PlaylistMaker</string>
+
+    <!-- Заголовки -->
+    <string name="settings_title">Настройки</string>
+    <string name="dark_theme">Темная тема</string>
+    <string name="share_app">Поделиться приложением</string>
+    <string name="write_to_support">Написать в поддержку</string>
+    <string name="user_agreement">Пользовательское соглашение</string>
+
+    <!-- Для шаринга приложения -->
+    <string name="share_app_subject">Посмотрите это приложение</string>
+    <string name="share_app_text">Рекомендую вам попробовать приложение Playlist Maker - отличный инструмент для создания плейлистов!</string>
+    <string name="share_app_chooser_title">Поделиться через</string>
+
+    <!-- Для email поддержки -->
+    <string name="support_email">derevyashkinvv@yandex</string>
+    <string name="support_email_subject">Сообщение разработчикам и разработчицам приложения Playlist Maker</string>
+    <string name="support_email_body">Спасибо разработчикам и разработчицам за крутое приложение!</string>
+
+    <!-- Для пользовательского соглашения -->
+    <string name="user_agreement_url">https://yandex.ru/legal/practicum_offer/ru/?from=main_basement-legal-praktikum-offer_button</string>
 </resources>
