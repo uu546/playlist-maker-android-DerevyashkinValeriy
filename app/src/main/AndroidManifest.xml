@@ -13,7 +13,7 @@
         android:theme="@style/Theme.PlaylistMaker">
 
         <activity
-            android:name=".yandex.practicum.playlistmarket.ui.activity.MainActivity"
+            android:name=".yandex.practicum.playlistmarket.ui.activity.FabBottomSheetActivity"
             android:exported="true"
             android:theme="@style/Theme.PlaylistMaker">
             <intent-filter>

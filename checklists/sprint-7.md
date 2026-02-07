@@ -1,0 +1,3 @@
+- [x] Создать и настроить элементы FloatingActionButton и ModalBottomSheet.
+- [x] Обьединить работу элементов FloatingActionButton и ModalBottomSheet в одну логику.
+- [x] При нажатии на кнопку появляется окно ModalBottomSheet. При нажатии на экран за пределами ModalBottomSheet панель скрывается.
