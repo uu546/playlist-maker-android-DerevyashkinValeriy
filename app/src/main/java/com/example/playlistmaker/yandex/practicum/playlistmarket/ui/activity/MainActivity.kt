@@ -1,6 +1,7 @@
 package com.example.playlistmaker.yandex.practicum.playlistmarket.ui.activity
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -105,6 +106,15 @@ fun MainScreen(
                 iconRes = R.drawable.settings,
                 title = "Настройки",
                 onClick = onSettingsClick
+            )
+
+            MenuItem(
+                iconRes = R.drawable.search,
+                title = "FAB Example",
+                onClick = {
+                    val intent = Intent(context, FabBottomSheetActivity::class.java)
+                    context.startActivity(intent)
+                }
             )
         }
     }
