@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.example.myapplication.R
-import com.example.myapplication.ui.theme.YandexBlue
+import com.example.myapplication.ui.theme.BlueMain
 
 @Composable
 fun MainScreen(
@@ -41,7 +41,7 @@ fun MainScreen(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = YandexBlue.toArgb()
+            window.statusBarColor = BlueMain.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
         }
     }
@@ -49,7 +49,7 @@ fun MainScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(YandexBlue)
+            .background(BlueMain)
     ) {
         Text(
             text = stringResource(R.string.app_name),

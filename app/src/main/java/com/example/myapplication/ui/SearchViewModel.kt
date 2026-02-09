@@ -1,10 +1,13 @@
 package com.example.myapplication.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.myapplication.R
 import com.example.myapplication.creator.Creator
 import com.example.myapplication.domain.models.Track
 import kotlinx.coroutines.Dispatchers
@@ -15,38 +18,58 @@ import kotlinx.coroutines.launch
 
 sealed class SearchState {
     object Initial : SearchState()
-    object Searching : SearchState()
-    data class Success(val foundList: List<Track>) : SearchState()
-    data class Fail(val error: String) : SearchState()
+    object Loading : SearchState()
+    data class Content(val tracks: List<Track>) : SearchState()
+    data class Empty(val message: String = "") : SearchState()
+    data class Error(val message: String) : SearchState()
 }
 
-class SearchViewModel : ViewModel() {
-    private val tracksRepository = Creator.getTracksRepository(viewModelScope)
+class SearchViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
-    val searchScreenState = _searchScreenState.asStateFlow()
+    private val tracksRepository = Creator.getTracksRepository(application, viewModelScope)
+
+    private val _searchState = MutableStateFlow<SearchState>(SearchState.Initial)
+    val searchState = _searchState.asStateFlow()
+
+    private val _searchText = MutableStateFlow("")
+    val searchText = _searchText.asStateFlow()
 
     private val _historyList = MutableStateFlow<List<String>>(emptyList())
     val historyList = _historyList.asStateFlow()
 
-    fun search(whatSearch: String) {
-        if (whatSearch.isBlank()) return
-        saveQueryToHistory(whatSearch)
+    fun onSearchTextChanged(text: String) {
+        _searchText.value = text
+        if (text.isEmpty()) {
+            _searchState.update { SearchState.Initial }
+        }
+    }
+
+    fun search(query: String) {
+        if (query.isBlank()) return
+        saveQueryToHistory(query)
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _searchScreenState.update { SearchState.Searching }
-                val list = tracksRepository.searchTracks(expression = whatSearch)
+                _searchState.update { SearchState.Loading }
+                val list = tracksRepository.searchTracks(expression = query)
 
                 if (list.isEmpty()) {
-                    _searchScreenState.update { SearchState.Success(foundList = emptyList()) }
+                    _searchState.update { SearchState.Empty() }
                 } else {
-                    _searchScreenState.update { SearchState.Success(foundList = list) }
+                    _searchState.update { SearchState.Content(tracks = list) }
                 }
             } catch (e: Exception) {
-                _searchScreenState.update { SearchState.Fail(e.message.toString()) }
+                _searchState.update {
+                    SearchState.Error(
+                        getApplication<Application>().getString(R.string.connection_error_message)
+                    )
+                }
             }
         }
+    }
+
+    fun refreshSearch() {
+        search(_searchText.value)
     }
 
     private fun saveQueryToHistory(query: String) {
@@ -63,14 +86,16 @@ class SearchViewModel : ViewModel() {
         _historyList.value = emptyList()
     }
 
-    fun clearSearchResults() {
-        _searchScreenState.update { SearchState.Initial }
+    fun clearSearchText() {
+        _searchText.value = ""
+        _searchState.update { SearchState.Initial }
     }
 
     companion object {
         fun getViewModelFactory(): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                SearchViewModel()
+                val application = this[APPLICATION_KEY] as Application
+                SearchViewModel(application)
             }
         }
     }

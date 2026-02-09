@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -17,6 +18,7 @@ class DatabaseMock(
 ) {
     private val historyList = mutableListOf<String>()
     private val _historyUpdates = MutableSharedFlow<Unit>()
+    private val _favoritesUpdates = MutableSharedFlow<List<Track>>(replay = 1)
     private val playlists = mutableListOf<Playlist>()
     private val tracks = mutableListOf<Track>()
 
@@ -29,9 +31,9 @@ class DatabaseMock(
         val dateFormat = SimpleDateFormat(DATE_PATTERN, Locale.getDefault())
 
         tracks.addAll(
-            sourceTracks.mapIndexed { index, dto ->
+            sourceTracks.map { dto ->
                 Track(
-                    id = index.toLong(),
+                    id = dto.trackId,
                     trackName = dto.trackName,
                     artistName = dto.artistName,
                     trackTime = dateFormat.format(dto.trackTimeMillis),
@@ -40,6 +42,14 @@ class DatabaseMock(
                 )
             }
         )
+
+        scope.launch {
+            _favoritesUpdates.emit(tracks.filter { it.favorite })
+        }
+    }
+
+    fun isFavorite(id: Long): Boolean {
+        return tracks.find { it.id == id }?.favorite ?: false
     }
 
     fun searchTracks(expression: String): List<Track> {
@@ -85,23 +95,31 @@ class DatabaseMock(
         val index = tracks.indexOfFirst { it.id == track.id }
         if (index != -1) {
             tracks[index] = track
-        }
-    }
-    fun updateTrackFavorite(trackId: Long, isFavorite: Boolean) {
-        val index = tracks.indexOfFirst { it.id == trackId }
-        if (index != -1) {
-            tracks[index] = tracks[index].copy(favorite = isFavorite)
+        } else {
+            tracks.add(track)
         }
     }
 
-    fun getFavoriteTracks(): Flow<List<Track>> = flow {
-        emit(tracks.filter { it.favorite }.toList())
+    fun updateTrackFavorite(track: Track, isFavorite: Boolean) {
+        val index = tracks.indexOfFirst { it.id == track.id }
+        if (index != -1) {
+            tracks[index] = tracks[index].copy(favorite = isFavorite)
+        } else {
+            tracks.add(track.copy(favorite = isFavorite))
+        }
+        scope.launch {
+            _favoritesUpdates.emit(tracks.filter { it.favorite })
+        }
     }
+
+    fun getFavoriteTracks(): Flow<List<Track>> = _favoritesUpdates.asSharedFlow()
 
     fun insertTrackToPlaylist(track: Track, playlistId: Long) {
         val index = tracks.indexOfFirst { it.id == track.id }
         if (index != -1) {
             tracks[index] = tracks[index].copy(playlistId = playlistId)
+        } else {
+            tracks.add(track.copy(playlistId = playlistId))
         }
     }
 

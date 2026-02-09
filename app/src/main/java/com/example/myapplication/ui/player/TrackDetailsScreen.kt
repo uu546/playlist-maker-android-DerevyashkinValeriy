@@ -43,9 +43,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.myapplication.R
 import com.example.myapplication.domain.models.Track
 import com.example.myapplication.ui.playlists.PlaylistsViewModel
+import com.example.myapplication.ui.theme.BlackTransparent5
 import com.example.myapplication.ui.theme.YandexRed
 import kotlinx.coroutines.launch
 
@@ -56,13 +58,16 @@ fun TrackDetailsScreen(
     viewModel: PlaylistsViewModel,
     onBackClick: () -> Unit
 ) {
-    var isFavorite by remember { mutableStateOf(track.favorite) }
     var showBottomSheet by remember { mutableStateOf(false) }
 
     val playlists by viewModel.playlists.collectAsState(initial = emptyList())
-    val scope = rememberCoroutineScope()
+    val favoriteList by viewModel.favoriteList.collectAsState(initial = emptyList())
+    val isFavorite = favoriteList.any { it.id == track.id }
 
+    val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState()
+
+    val artworkUrl512 = track.artworkUrl.replace("100x100", "512x512")
 
     Scaffold(
         containerColor = Color.White,
@@ -85,9 +90,11 @@ fun TrackDetailsScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Image(
-                    painter = painterResource(id = R.drawable.zag),
+                AsyncImage(
+                    model = artworkUrl512,
                     contentDescription = stringResource(R.string.track_image_description),
+                    placeholder = painterResource(id = R.drawable.zag),
+                    error = painterResource(id = R.drawable.zag),
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
@@ -136,8 +143,7 @@ fun TrackDetailsScreen(
                         modifier = Modifier
                             .size(51.dp)
                             .clickable {
-                                isFavorite = !isFavorite
-                                scope.launch { viewModel.toggleFavorite(track, isFavorite) }
+                                scope.launch { viewModel.toggleFavorite(track, !isFavorite) }
                             },
                         contentAlignment = Alignment.Center
                     ) {
@@ -148,7 +154,7 @@ fun TrackDetailsScreen(
                                 tint = YandexRed,
                                 modifier = Modifier
                                     .size(51.dp)
-                                    .background(Color.Black.copy(alpha = 0.05f), androidx.compose.foundation.shape.CircleShape)
+                                    .background(BlackTransparent5, androidx.compose.foundation.shape.CircleShape)
                                     .padding(12.dp)
                             )
                         } else {

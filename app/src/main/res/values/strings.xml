@@ -16,7 +16,9 @@
     <string name="support_body">Спасибо разработчикам и разработчицам за крутое приложение!</string>
     <string name="agreement_link">https://yandex.ru/legal/practicum_offer/</string>
 
-    <string name="error_network">Ошибка сети</string>
+    <string name="connection_error_title">Проблемы со связью</string>
+    <string name="connection_error_message">Загрузка не удалась. Проверьте подключение к интернету</string>
+    <string name="server_error_prefix">Ошибка</string>
     <string name="refresh">Обновить</string>
     <string name="clear_history">Очистить историю</string>
     <string name="error_no_email_client">Почтовый клиент не найден</string>
@@ -40,4 +42,5 @@
     <string name="duration">Длительность</string>
     <string name="library_title">Избранные треки</string>
     <string name="empty_library">Ваша медиатека пуста</string>
+    <string name="artist_time_placeholder">%1$s • %2$s</string>
 </resources>

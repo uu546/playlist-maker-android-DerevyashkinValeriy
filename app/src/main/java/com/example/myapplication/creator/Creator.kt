@@ -1,5 +1,7 @@
 package com.example.myapplication.creator
 
+import android.content.Context
+import com.example.myapplication.data.network.RetrofitNetworkClient
 import com.example.myapplication.data.repository.PlaylistsRepositoryImpl
 import com.example.myapplication.data.repository.TracksRepositoryImpl
 import com.example.myapplication.domain.PlaylistsRepository
@@ -16,9 +18,14 @@ object Creator {
         return database!!
     }
 
-    fun getTracksRepository(scope: CoroutineScope): TracksRepository {
-        return TracksRepositoryImpl(scope, getDatabase(scope))
+    fun getTracksRepository(context: Context, scope: CoroutineScope): TracksRepository {
+        return TracksRepositoryImpl(
+            scope = scope,
+            database = getDatabase(scope),
+            networkClient = RetrofitNetworkClient(context)
+        )
     }
+
     fun getPlaylistsRepository(scope: CoroutineScope): PlaylistsRepository {
         return PlaylistsRepositoryImpl(scope, getDatabase(scope))
     }

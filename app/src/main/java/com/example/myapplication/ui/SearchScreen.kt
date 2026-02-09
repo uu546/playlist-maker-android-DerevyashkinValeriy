@@ -1,13 +1,11 @@
 package com.example.myapplication.ui
 
-import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,276 +21,245 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
+import coil.compose.AsyncImage
 import com.example.myapplication.R
 import com.example.myapplication.domain.models.Track
-import com.example.myapplication.ui.theme.YandexBlue
-import com.example.myapplication.ui.theme.YandexLightGray
+import com.example.myapplication.ui.theme.BlueMain
+import com.example.myapplication.ui.theme.LightGray
+import com.example.myapplication.ui.theme.YandexGray
 
-@Composable
-fun TrackListItem(track: Track, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.zag),
-            contentDescription = stringResource(R.string.track_image_description),
-            modifier = Modifier.size(48.dp)
-        )
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Text(track.trackName, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(track.artistName, maxLines = 1, color = Color.Gray)
-        }
-        Text(track.trackTime, color = Color.Gray, fontSize = 12.sp)
-    }
-}
-
-@Composable
-fun HistoryItem(query: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(id = R.drawable.time_icon),
-            contentDescription = null,
-            tint = Color.Gray,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(text = query, fontSize = 16.sp, color = Color.Black)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     onBackClick: () -> Unit,
     viewModel: SearchViewModel,
     onTrackClick: (Track) -> Unit
 ) {
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as Activity).window
-            window.statusBarColor = Color.White.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = true
-        }
-    }
-
-    val screenState by viewModel.searchScreenState.collectAsState()
-    val historyList by viewModel.historyList.collectAsState()
-    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val searchText by viewModel.searchText.collectAsState()
+    val searchState by viewModel.searchState.collectAsState()
     val focusManager = LocalFocusManager.current
 
-    fun performSearch() {
-        if (searchQuery.isNotBlank()) {
-            viewModel.search(searchQuery)
-            focusManager.clearFocus()
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.arrow_back_icon),
-                contentDescription = stringResource(R.string.search),
-                tint = Color.Black,
-                modifier = Modifier
-                    .clickable { onBackClick() }
-                    .size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(24.dp))
-            Text(
-                text = stringResource(R.string.search),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.Black
-            )
-        }
+    Scaffold(
+        topBar = { SearchTopBar(onBackClick = onBackClick) },
+        containerColor = Color.White
+    ) { paddingValues ->
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(YandexLightGray)
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
         ) {
             TextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(R.string.search), color = Color.Gray) },
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.search_icon),
-                        contentDescription = stringResource(R.string.search),
-                        tint = Color.Gray
+                value = searchText,
+                onValueChange = viewModel::onSearchTextChanged,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(LightGray),
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.search),
+                        color = YandexGray
                     )
                 },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = {
-                            searchQuery = ""
-                            viewModel.clearSearchResults()
-                        }) {
-                            Icon(
-                                painter = painterResource(R.drawable.clear_icon),
-                                contentDescription = stringResource(R.string.clear_history),
-                                tint = Color.Gray
-                            )
-                        }
-                    }
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.search_icon),
+                        contentDescription = stringResource(R.string.search),
+                        tint = YandexGray
+                    )
                 },
+                trailingIcon = if (searchText.isNotEmpty()) {
+                    {
+                        Icon(
+                            painter = painterResource(id = R.drawable.clear_icon),
+                            contentDescription = stringResource(R.string.clear_history),
+                            tint = YandexGray,
+                            modifier = Modifier.clickable {
+                                viewModel.clearSearchText()
+                                focusManager.clearFocus()
+                            }
+                        )
+                    }
+                } else null,
                 singleLine = true,
-                colors = TextFieldDefaults.textFieldColors(
-                    containerColor = Color.Transparent,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        viewModel.search(searchText)
+                        focusManager.clearFocus()
+                    }
+                ),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent,
+                    cursorColor = BlueMain,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent
-                ),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { performSearch() })
+                )
             )
-            if (searchQuery.isEmpty() && historyList.isNotEmpty()) {
-                Divider(
-                    color = Color.Gray.copy(alpha = 0.3f),
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                Column {
-                    historyList.forEach { historyQuery ->
-                        HistoryItem(query = historyQuery) {
-                            searchQuery = historyQuery
-                            performSearch()
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
-        }
 
-        if (searchQuery.isNotEmpty() || historyList.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(top = 16.dp)) {
-                when (val state = screenState) {
-                    is SearchState.Initial -> {
-                    }
-                    is SearchState.Searching -> {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                    }
-                    is SearchState.Success -> {
-                        val tracks = state.foundList
-                        if (tracks.isEmpty()) {
-                            Column(
-                                modifier = Modifier.align(Alignment.Center),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.error),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(150.dp)
-                                )
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text(
-                                    text = stringResource(R.string.nothing_found),
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color.Black
-                                )
-                            }
-                        } else {
-                            LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-                                items(tracks.size) { index ->
-                                    TrackListItem(
-                                        track = tracks[index],
-                                        onClick = { onTrackClick(tracks[index]) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    is SearchState.Fail -> {
-                        Column(
-                            modifier = Modifier.align(Alignment.Center),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                stringResource(R.string.error_network),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.Black
-                            )
-                            Button(
-                                onClick = { performSearch() },
-                                modifier = Modifier.padding(top = 16.dp)
-                            ) {
-                                Text(stringResource(R.string.refresh))
-                            }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            when (searchState) {
+                is SearchState.Content -> {
+                    val tracks = (searchState as SearchState.Content).tracks
+                    LazyColumn {
+                        items(tracks.size) { index ->
+                            TrackItem(track = tracks[index], onClick = onTrackClick)
                         }
                     }
                 }
+
+                is SearchState.Empty -> {
+                    SearchPlaceholder(
+                        message = stringResource(R.string.nothing_found),
+                        iconResId = R.drawable.error
+                    )
+                }
+
+                is SearchState.Error -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        SearchPlaceholder(
+                            message = stringResource(R.string.connection_error_message),
+                            iconResId = R.drawable.error_network
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(
+                            onClick = { viewModel.refreshSearch() },
+                            colors = ButtonDefaults.buttonColors(containerColor = BlueMain)
+                        ) {
+                            Text(text = stringResource(R.string.refresh), color = Color.White)
+                        }
+                    }
+                }
+
+                is SearchState.Loading -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = BlueMain)
+                    }
+                }
+
+                is SearchState.Initial -> {
+
+                }
             }
         }
-        if (searchQuery.isEmpty() && historyList.isNotEmpty()) {
-            Button(
-                onClick = { viewModel.clearHistory() },
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(top = 24.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = YandexBlue
-                )
-            ) {
-                Text(stringResource(R.string.clear_history), color = Color.White)
-            }
+    }
+}
+
+@Composable
+fun SearchTopBar(onBackClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(id = R.drawable.arrow_back_icon),
+            contentDescription = stringResource(R.string.back),
+            modifier = Modifier.clickable(onClick = onBackClick)
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(
+            text = stringResource(R.string.search),
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun TrackItem(track: Track, onClick: (Track) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(track) }
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncImage(
+            model = track.artworkUrl,
+            contentDescription = null,
+            placeholder = painterResource(id = R.drawable.zag),
+            error = painterResource(id = R.drawable.zag),
+            modifier = Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(2.dp)),
+            contentScale = ContentScale.Crop
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = track.trackName,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "${track.artistName} • ${track.trackTime}",
+                fontSize = 11.sp,
+                color = YandexGray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
+        Icon(
+            painter = painterResource(id = R.drawable.arrow_icon),
+            contentDescription = null,
+            tint = Color.Black,
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+@Composable
+fun SearchPlaceholder(message: String, iconResId: Int) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(id = iconResId),
+            contentDescription = null,
+            modifier = Modifier.size(120.dp)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = message,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black
+        )
     }
 }
