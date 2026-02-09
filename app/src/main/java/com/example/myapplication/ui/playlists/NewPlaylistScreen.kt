@@ -41,7 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.R
-import com.example.myapplication.ui.theme.YandexBlue
+import com.example.myapplication.ui.theme.BlueMain
 import com.example.myapplication.ui.theme.YandexGray
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,15 +117,16 @@ fun NewPlaylistScreen(
                 modifier = Modifier.fillMaxWidth(),
                 textStyle = TextStyle(fontSize = 16.sp, color = Color.Black),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = YandexBlue,
+                    focusedBorderColor = BlueMain,
                     unfocusedBorderColor = YandexGray,
-                    focusedLabelColor = YandexBlue,
+                    focusedLabelColor = BlueMain,
                     unfocusedLabelColor = YandexGray,
-                    cursorColor = YandexBlue,
+                    cursorColor = BlueMain,
                     focusedContainerColor = Color.White,
                     unfocusedContainerColor = Color.White
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(8.dp),
+                singleLine = true
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -137,15 +138,16 @@ fun NewPlaylistScreen(
                 modifier = Modifier.fillMaxWidth(),
                 textStyle = TextStyle(fontSize = 16.sp, color = Color.Black),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = YandexBlue,
+                    focusedBorderColor = BlueMain,
                     unfocusedBorderColor = YandexGray,
-                    focusedLabelColor = YandexBlue,
+                    focusedLabelColor = BlueMain,
                     unfocusedLabelColor = YandexGray,
-                    cursorColor = YandexBlue,
+                    cursorColor = BlueMain,
                     focusedContainerColor = Color.White,
                     unfocusedContainerColor = Color.White
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(8.dp),
+                singleLine = false
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -162,7 +164,7 @@ fun NewPlaylistScreen(
                     .padding(bottom = 32.dp),
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = YandexBlue,
+                    containerColor = BlueMain,
                     disabledContainerColor = YandexGray,
                     contentColor = Color.White,
                     disabledContentColor = Color.White

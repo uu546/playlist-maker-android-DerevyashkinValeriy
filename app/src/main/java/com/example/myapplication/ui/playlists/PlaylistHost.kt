@@ -1,11 +1,16 @@
 package com.example.myapplication.ui.playlists
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.myapplication.domain.models.Track
 import com.example.myapplication.ui.MainScreen
 import com.example.myapplication.ui.Screen
@@ -24,7 +29,7 @@ fun PlaylistHost(
     onOpenAgreement: () -> Unit
 ) {
     val playlistsViewModel: PlaylistsViewModel = viewModel()
-    var selectedTrack: Track? = null
+    var selectedTrack by remember { mutableStateOf<Track?>(null) }
 
     NavHost(
         navController = navController,
@@ -61,10 +66,12 @@ fun PlaylistHost(
 
         composable(Screen.Playlists.name) {
             PlaylistsScreen(
-                modifier = Modifier,
+                modifier = androidx.compose.ui.Modifier,
                 playlistsViewModel = playlistsViewModel,
                 addNewPlaylist = { navController.navigate(Screen.NewPlaylist.name) },
-                navigateToPlaylist = {},
+                navigateToPlaylist = { playlistId ->
+                    navController.navigate("playlist_details/$playlistId")
+                },
                 navigateBack = { navController.popBackStack() }
             )
         }
@@ -75,6 +82,7 @@ fun PlaylistHost(
                 onBackClick = { navController.popBackStack() }
             )
         }
+
         composable(Screen.Favorites.name) {
             FavoritesScreen(
                 viewModel = playlistsViewModel,
@@ -94,6 +102,22 @@ fun PlaylistHost(
                     onBackClick = { navController.popBackStack() }
                 )
             }
+        }
+
+        composable(
+            route = "playlist_details/{playlistId}",
+            arguments = listOf(navArgument("playlistId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val playlistId = backStackEntry.arguments?.getLong("playlistId") ?: 0L
+            PlaylistScreen(
+                playlistId = playlistId,
+                viewModel = playlistsViewModel,
+                onBackClick = { navController.popBackStack() },
+                onTrackClick = { track ->
+                    selectedTrack = track
+                    navController.navigate(Screen.TrackDetails.name)
+                }
+            )
         }
     }
 }

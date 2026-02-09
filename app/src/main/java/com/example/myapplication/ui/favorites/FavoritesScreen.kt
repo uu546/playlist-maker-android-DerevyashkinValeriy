@@ -2,10 +2,21 @@ package com.example.myapplication.ui.favorites
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,9 +31,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.myapplication.R
 import com.example.myapplication.domain.models.Track
 import com.example.myapplication.ui.playlists.PlaylistsViewModel
+import com.example.myapplication.ui.theme.YandexGray
 
 @Composable
 fun FavoriteTrackItem(track: Track, onClick: () -> Unit) {
@@ -33,9 +46,11 @@ fun FavoriteTrackItem(track: Track, onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.zag),
+        AsyncImage(
+            model = track.artworkUrl,
             contentDescription = null,
+            placeholder = painterResource(id = R.drawable.zag),
+            error = painterResource(id = R.drawable.zag),
             modifier = Modifier
                 .size(60.dp)
                 .clip(RoundedCornerShape(8.dp)),
@@ -68,7 +83,7 @@ fun FavoriteTrackItem(track: Track, onClick: () -> Unit) {
         Icon(
             painter = painterResource(id = R.drawable.arrow_icon),
             contentDescription = null,
-            tint = Color(0xFFAEAFB4),
+            tint = YandexGray,
             modifier = Modifier.size(24.dp)
         )
     }

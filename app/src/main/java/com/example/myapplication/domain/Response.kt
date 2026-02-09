@@ -1,6 +1,5 @@
 package com.example.myapplication.domain
 
-
-interface Response {
-    var resultCode: Int
+open class Response {
+    var resultCode = 0
 }
