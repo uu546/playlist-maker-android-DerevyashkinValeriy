@@ -16,8 +16,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
 class PlaylistsViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val playlistsRepository = Creator.getPlaylistsRepository(viewModelScope)
+    private val playlistsRepository = Creator.getPlaylistsRepository(application, viewModelScope)
     private val tracksRepository = Creator.getTracksRepository(application, viewModelScope)
 
     val playlists: Flow<List<Playlist>> = playlistsRepository.getAllPlaylists()
