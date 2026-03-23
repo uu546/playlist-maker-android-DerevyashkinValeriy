@@ -12,6 +12,9 @@ import com.example.myapplication.domain.models.Playlist
 import com.example.myapplication.domain.models.Track
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -22,9 +25,23 @@ class PlaylistsViewModel(application: Application) : AndroidViewModel(applicatio
     val playlists: Flow<List<Playlist>> = playlistsRepository.getAllPlaylists()
     val favoriteList: Flow<List<Track>> = tracksRepository.getFavoriteTracks()
 
+    private var _coverImageUri = MutableStateFlow<String?>(null)
+    val coverImageUri: StateFlow<String?> = _coverImageUri.asStateFlow()
+
+    fun setCoverImageUri(uri: String?) {
+        _coverImageUri.value = uri
+    }
+
     fun createNewPlayList(namePlaylist: String, description: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            playlistsRepository.addNewPlaylist(namePlaylist, description)
+            playlistsRepository.addNewPlaylist(namePlaylist, description, _coverImageUri.value)
+            _coverImageUri.value = null
+        }
+    }
+
+    fun deletePlaylist(playlist: Playlist) {
+        viewModelScope.launch(Dispatchers.IO) {
+            playlistsRepository.deletePlaylist(playlist)
         }
     }
 

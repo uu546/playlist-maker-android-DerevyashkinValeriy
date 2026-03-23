@@ -4,7 +4,7 @@ import com.example.myapplication.domain.models.Track
 import kotlinx.coroutines.flow.Flow
 
 interface TracksRepository {
-    suspend fun searchTracks(expression: String): List<Track>
+    suspend fun searchTracks(expression: String): Flow<List<Track>>
     fun getTrackByNameAndArtist(track: Track): Flow<Track?>
     fun getFavoriteTracks(): Flow<List<Track>>
     suspend fun insertTrackToPlaylist(track: Track, playlistId: Long)
