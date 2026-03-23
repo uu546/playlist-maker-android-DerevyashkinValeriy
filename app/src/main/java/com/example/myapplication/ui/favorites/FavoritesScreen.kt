@@ -1,7 +1,9 @@
 package com.example.myapplication.ui.favorites
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,13 +39,22 @@ import com.example.myapplication.R
 import com.example.myapplication.domain.models.Track
 import com.example.myapplication.ui.playlists.PlaylistsViewModel
 import com.example.myapplication.ui.theme.YandexGray
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun FavoriteTrackItem(track: Track, onClick: () -> Unit) {
+fun FavoriteTrackItem(
+    track: Track,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -70,7 +82,7 @@ fun FavoriteTrackItem(track: Track, onClick: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "${track.artistName} • ${track.trackTime}",
+                text = stringResource(id = R.string.artist_time_placeholder, track.artistName, track.trackTime),
                 fontSize = 11.sp,
                 color = Color.Gray,
                 maxLines = 1,
@@ -96,6 +108,7 @@ fun FavoritesScreen(
     onTrackClick: (Track) -> Unit
 ) {
     val favoriteList by viewModel.favoriteList.collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         containerColor = Color.White,
@@ -154,9 +167,16 @@ fun FavoritesScreen(
                     .padding(top = 8.dp)
             ) {
                 items(favoriteList.size) { index ->
-                    FavoriteTrackItem(track = favoriteList[index]) {
-                        onTrackClick(favoriteList[index])
-                    }
+                    val track = favoriteList[index]
+                    FavoriteTrackItem(
+                        track = track,
+                        onClick = { onTrackClick(track) },
+                        onLongClick = {
+                            scope.launch {
+                                viewModel.toggleFavorite(track, false)
+                            }
+                        }
+                    )
                 }
             }
         }

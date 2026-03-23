@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.myapplication.R
 import com.example.myapplication.creator.Creator
 import com.example.myapplication.domain.models.Track
 import kotlinx.coroutines.Dispatchers
@@ -61,25 +60,25 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 _searchState.update { SearchState.Loading }
-                val list = tracksRepository.searchTracks(expression = query)
-
-                if (list.isEmpty()) {
-                    _searchState.update { SearchState.Empty() }
-                } else {
-                    _searchState.update { SearchState.Content(tracks = list) }
+                tracksRepository.searchTracks(expression = query).collect { list ->
+                    if (list.isEmpty()) {
+                        _searchState.update { SearchState.Empty() }
+                    } else {
+                        _searchState.update { SearchState.Content(tracks = list) }
+                    }
                 }
             } catch (e: Exception) {
                 _searchState.update {
-                    SearchState.Error(
-                        getApplication<Application>().getString(R.string.connection_error_message)
-                    )
+                    SearchState.Error(e.message ?: "-1")
                 }
             }
         }
     }
 
     fun refreshSearch() {
-        search(_searchText.value)
+        if (_searchText.value.isNotEmpty()) {
+            search(_searchText.value)
+        }
     }
 
     fun clearHistory() {

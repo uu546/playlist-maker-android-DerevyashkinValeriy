@@ -202,30 +202,31 @@ fun SearchScreen(
                 is SearchState.Empty -> {
                     item {
                         SearchPlaceholder(
-                            message = stringResource(R.string.nothing_found),
-                            iconResId = R.drawable.error
+                            title = stringResource(R.string.nothing_found),
+                            message = "",
+                            iconResId = R.drawable.error,
+                            onRetry = null
                         )
                     }
                 }
 
                 is SearchState.Error -> {
+                    val errorMessage = (searchState as SearchState.Error).message
                     item {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
+                        if (errorMessage == "-1") {
                             SearchPlaceholder(
+                                title = stringResource(R.string.connection_error_title),
                                 message = stringResource(R.string.connection_error_message),
-                                iconResId = R.drawable.error_network
+                                iconResId = R.drawable.error_network,
+                                onRetry = { viewModel.refreshSearch() }
                             )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(
-                                onClick = { viewModel.refreshSearch() },
-                                colors = ButtonDefaults.buttonColors(containerColor = BlueMain)
-                            ) {
-                                Text(text = stringResource(R.string.refresh), color = Color.White)
-                            }
+                        } else {
+                            SearchPlaceholder(
+                                title = "${stringResource(R.string.server_error_prefix)} $errorMessage",
+                                message = "",
+                                iconResId = R.drawable.error_network,
+                                onRetry = { viewModel.refreshSearch() }
+                            )
                         }
                     }
                 }
@@ -318,7 +319,7 @@ fun TrackItem(track: Track, onClick: (Track) -> Unit) {
 }
 
 @Composable
-fun SearchPlaceholder(message: String, iconResId: Int) {
+fun SearchPlaceholder(title: String, message: String, iconResId: Int, onRetry: (() -> Unit)?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -333,11 +334,30 @@ fun SearchPlaceholder(message: String, iconResId: Int) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = message,
-            fontSize = 18.sp,
+            text = title,
+            fontSize = 19.sp,
             fontWeight = FontWeight.Medium,
             color = Color.Black,
             textAlign = TextAlign.Center
         )
+        if (message.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = message,
+                fontSize = 16.sp,
+                color = Color.Black,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+        }
+        if (onRetry != null) {
+            Spacer(modifier = Modifier.height(24.dp))
+            Button(
+                onClick = onRetry,
+                colors = ButtonDefaults.buttonColors(containerColor = BlueMain)
+            ) {
+                Text(text = stringResource(R.string.refresh), color = Color.White)
+            }
+        }
     }
 }

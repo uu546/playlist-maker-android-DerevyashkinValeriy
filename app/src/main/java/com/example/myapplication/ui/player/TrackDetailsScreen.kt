@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.player
 
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -154,7 +156,7 @@ fun TrackDetailsScreen(
                                 tint = YandexRed,
                                 modifier = Modifier
                                     .size(51.dp)
-                                    .background(BlackTransparent5, androidx.compose.foundation.shape.CircleShape)
+                                    .background(BlackTransparent5, CircleShape)
                                     .padding(12.dp)
                             )
                         } else {
@@ -246,14 +248,27 @@ fun TrackDetailsScreen(
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.zag),
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(45.dp)
-                                        .clip(RoundedCornerShape(8.dp)),
-                                    contentScale = ContentScale.Crop
-                                )
+                                if (playlist.coverImageUri != null) {
+                                    AsyncImage(
+                                        model = Uri.parse(playlist.coverImageUri),
+                                        contentDescription = null,
+                                        placeholder = painterResource(id = R.drawable.zag),
+                                        error = painterResource(id = R.drawable.zag),
+                                        modifier = Modifier
+                                            .size(45.dp)
+                                            .clip(RoundedCornerShape(8.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.zag),
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .size(45.dp)
+                                            .clip(RoundedCornerShape(8.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
                                     Text(

@@ -4,8 +4,9 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
+import androidx.room.Transaction
 import com.example.myapplication.data.db.entity.PlaylistEntity
+import com.example.myapplication.data.db.entity.PlaylistWithTracks
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -13,15 +14,14 @@ interface PlaylistDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylist(playlist: PlaylistEntity)
 
-    @Update
-    suspend fun updatePlaylist(playlist: PlaylistEntity)
+    @Transaction
+    @Query("SELECT * FROM playlist_table")
+    fun getPlaylists(): Flow<List<PlaylistWithTracks>>
 
-    @Query("SELECT * FROM playlist_table ORDER BY id DESC")
-    fun getAllPlaylists(): Flow<List<PlaylistEntity>>
-
+    @Transaction
     @Query("SELECT * FROM playlist_table WHERE id = :id")
-    fun getPlaylist(id: Long): Flow<PlaylistEntity?>
+    fun getPlaylist(id: Long): Flow<PlaylistWithTracks?>
 
-    @Query("SELECT * FROM playlist_table WHERE id = :id")
-    suspend fun getPlaylistSync(id: Long): PlaylistEntity?
+    @Query("DELETE FROM playlist_table WHERE id = :playlistId")
+    suspend fun deletePlaylist(playlistId: Long)
 }
