@@ -1,6 +1,5 @@
 package com.example.myapplication.data.network
 
-
 import com.example.myapplication.data.dto.TracksSearchResponse
 import retrofit2.Call
 import retrofit2.http.GET

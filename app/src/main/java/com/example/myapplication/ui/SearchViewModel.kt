@@ -27,6 +27,7 @@ sealed class SearchState {
 class SearchViewModel(application: Application) : AndroidViewModel(application) {
 
     private val tracksRepository = Creator.getTracksRepository(application, viewModelScope)
+    private val searchHistoryPreferences = Creator.getSearchHistoryPreferences(application)
 
     private val _searchState = MutableStateFlow<SearchState>(SearchState.Initial)
     val searchState = _searchState.asStateFlow()
@@ -37,6 +38,14 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     private val _historyList = MutableStateFlow<List<String>>(emptyList())
     val historyList = _historyList.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            searchHistoryPreferences.getHistory().collect { history ->
+                _historyList.value = history
+            }
+        }
+    }
+
     fun onSearchTextChanged(text: String) {
         _searchText.value = text
         if (text.isEmpty()) {
@@ -46,7 +55,8 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
 
     fun search(query: String) {
         if (query.isBlank()) return
-        saveQueryToHistory(query)
+
+        searchHistoryPreferences.addEntry(query)
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -72,23 +82,18 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         search(_searchText.value)
     }
 
-    private fun saveQueryToHistory(query: String) {
-        val currentHistory = _historyList.value.toMutableList()
-        currentHistory.removeIf { it.equals(query, ignoreCase = true) }
-        currentHistory.add(0, query)
-        if (currentHistory.size > 10) {
-            currentHistory.removeAt(currentHistory.lastIndex)
-        }
-        _historyList.value = currentHistory
-    }
-
     fun clearHistory() {
-        _historyList.value = emptyList()
+        searchHistoryPreferences.clear()
     }
 
     fun clearSearchText() {
         _searchText.value = ""
         _searchState.update { SearchState.Initial }
+    }
+
+    fun onHistoryItemClick(query: String) {
+        onSearchTextChanged(query)
+        search(query)
     }
 
     companion object {
