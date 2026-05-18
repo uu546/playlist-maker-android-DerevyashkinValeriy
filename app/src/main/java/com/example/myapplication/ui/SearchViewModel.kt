@@ -12,8 +12,12 @@ import com.example.myapplication.domain.models.Track
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+
 
 sealed class SearchState {
     object Initial : SearchState()
@@ -43,13 +47,23 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
                 _historyList.value = history
             }
         }
+
+        viewModelScope.launch {
+            _searchText
+                .debounce(600)
+                .distinctUntilChanged()
+                .collectLatest { query ->
+                    if (query.isBlank()) {
+                        _searchState.value = SearchState.Initial
+                    } else {
+                        search(query)
+                    }
+                }
+        }
     }
 
     fun onSearchTextChanged(text: String) {
         _searchText.value = text
-        if (text.isEmpty()) {
-            _searchState.update { SearchState.Initial }
-        }
     }
 
     fun search(query: String) {
